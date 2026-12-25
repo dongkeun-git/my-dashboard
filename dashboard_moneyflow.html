@@ -1131,6 +1131,8 @@ function renderMarketRegime() {  // 최상단 상승장·하락장 (moneyflow/ma
   const md = d => d ? d.slice(5).replace("-", "-") : "";
   const fp = x => x == null ? "?" : (Math.round(x * 10) / 10).toFixed(1);
   const lines = t => esc(t || "").split(/(?<=[가-힣)%]\.)\s+/).join("<br>");  // 문장마다 줄바꿈
+  const todoLines = t => (t || "").split(/(?<=[가-힣)%]\.)\s+/).reduce((L, q) => {  // 짧은 문장끼리는 한 줄(60자 이내)로 묶음
+    const k = L.length - 1; if (k >= 0 && (L[k] + " " + q).length <= 60) L[k] += " " + q; else L.push(q); return L; }, []).map(esc).join("<br>");
   const ageLine = x => {  // 국면 나이 vs 과거 판정 구간 (market_regime.phase_age) — 참고 표시
     const g = x.age; if (!g) return "";
     const w = ST[x.state], pr = (a, b) => b >= 10 ? `${b}번 중 ${a}번(${Math.round(a / b * 100)}%)` : `${b}번 중 ${a}번`;
@@ -1172,7 +1174,7 @@ function renderMarketRegime() {  // 최상단 상승장·하락장 (moneyflow/ma
         ${C.map((c, i) => `<div class="ci">${"①②③④"[i]} ${c.map(([t, ok]) => `<span class="${ok ? "on" : "off"}">${t} ${tag(ok)}</span>`).join(' <b>그리고</b> ')}</div>`).join("")}
         <div class="ci"><b>${nm} ${sg.of}개 중 ${sg.n}개 나타남</b>${onS.length ? ` — <span class="on">${nmL(onS)}</span>` : ""}</div>
         ${offS.length ? `<div class="ci">아직 안 나타난 신호 — ${offS.length > 4 ? nmL(offS.slice(0, 3)) + "<br>" + nmL(offS.slice(3)) : nmL(offS)}</div>` : ""}</div>`;
-      const td = x.todo ? `<div class="todo ${x.todo.level}"><b>지금 할 일:</b><div class="ci">${lines(x.todo.text)}</div></div>` : "";  // 액션 플랜 가이드 (2026-12-25 사용자 채택, 표시 전용)
+      const td = x.todo ? `<div class="todo ${x.todo.level}"><b>지금 할 일:</b><div class="ci">${todoLines(x.todo.text)}</div></div>` : "";  // 액션 플랜 가이드 (2026-12-25 사용자 채택, 표시 전용)
       const H = x.history || {}, pv = H.prev || [], dt = d => d.slice(0, 4) === x.bar_date.slice(0, 4) ? md(d) : d;
       const hist = pv.length || H.top ? `<div class="hist">${[pv.length ? `직전 판정: ${pv.map(o => `${dt(o.date)} ${ST[o.state]}`).join(" → ")}` : "", H.top ? (H.top.chg < 0 ? `최근 2년 고점(${dt(H.top.date)}) 대비 <b>${sgn1(H.top.chg)}%</b>` : "지금이 최근 2년 최고") : ""].filter(Boolean).join(" · ")}</div>` : "";
       const wrong = H.false_bull ? `<div class="wrong">⚠ ${lines(H.false_bull.text)}</div>` : "";
