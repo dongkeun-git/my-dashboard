@@ -294,7 +294,7 @@
   .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
   .trio div { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12px; }
   .trio b { font-size: 17px; font-variant-numeric: tabular-nums; }
-  @media (max-width: 760px) { .regime-top, .trio { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .regime-top, .trio { grid-template-columns: minmax(0, 1fr); } }
   /* 2026-10-25 개편: 접힌 참고 영역 · 접힌 장기 차트 · 수집 실패 배지 */
   details.refarea { margin-top: 32px; border-top: 1px solid var(--border); padding-top: 6px; }
   details.refarea > summary { cursor: pointer; font-size: 15px; font-weight: 700; margin: 14px 0 6px; }
@@ -327,7 +327,7 @@
 
   @media (max-width: 760px) {
     body { padding: 14px; font-size: 15px; }
-    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
     .controls button { padding: 9px 15px; font-size: 14px; }
     table#tbl, #tbl thead, #tbl tbody, #tbl tr, #tbl td { display: block; }
     #tbl thead { display: none; }
@@ -339,6 +339,11 @@
     #tbl tbody tr.main-row td::before { content: attr(data-label); float: left; font-weight: 600; color: var(--text-secondary); font-size: 12px; margin-right: 10px; }
     #tbl tr.detail-row td { border-radius: 0 0 10px 10px; }
   }
+  /* 좁은 화면: 넓은 표는 페이지가 아니라 표 안에서만 좌우로 밀리게 (2026-12-31) */
+  @media (max-width: 1399px) { #tbl { display: block; max-width: 100%; overflow-x: auto; } }
+  @media (max-width: 1100px) { table.liq-mini, table.lev-t { display: block; max-width: 100%; overflow-x: auto; }
+    #riskStrip th, #riskStrip td, #riskStrip td * { white-space: normal; overflow-wrap: anywhere; } #riskStrip td.num, #riskStrip td.num * { white-space: nowrap; } }
+  @media (max-width: 760px) { #riskStrip table { table-layout: fixed; } #riskStrip th, #riskStrip td { padding: 5px 4px; word-break: keep-all; } #riskStrip th:nth-child(1) { width: 34%; } #riskStrip th:nth-child(4) { width: 20%; } #riskStrip th:nth-child(5) { width: 14%; } }
 </style>
 </head>
 <body>
